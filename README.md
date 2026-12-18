@@ -75,9 +75,24 @@ cd jiracli
 go build -o jiracli .
 ```
 
-Authenticates with a **Jira Personal Access Token (PAT)**; credentials are stored in the macOS system Keychain or Windows Credential Manager — no config files with tokens in plaintext.
+### Windows
 
-Windows binaries are unsigned, so SmartScreen may warn on first run; choose **More info → Run anyway**, or run `Unblock-File .\jiracli.exe` in PowerShell.
+Download `jiracli_windows_amd64.zip` (or `_arm64`) from the [latest release](https://github.com/cgrossde/jiracli/releases/latest), then in PowerShell:
+
+```powershell
+cd $env:USERPROFILE\Downloads
+Unblock-File .\jiracli_windows_amd64.zip
+Expand-Archive .\jiracli_windows_amd64.zip -DestinationPath C:\SAPDevelop\jiracli-download -Force
+C:\SAPDevelop\jiracli-download\jiracli.exe setup
+```
+
+Unpack under `C:\SAPDevelop`: SAP endpoint protection blocks unsigned programs in Downloads, Desktop, OneDrive and `%TEMP%` ("Access is denied"). The binary is unsigned, so SmartScreen may warn on first run (**More info → Run anyway**).
+
+`setup` starts with an install step: it copies `jiracli.exe` to `%LOCALAPPDATA%\Programs\jiracli` (falling back to `C:\SAPDevelop\jiracli` if that folder is blocked), adds the folder to your user PATH, and checks that the copy runs. Open a new terminal (and restart your AI agent) afterwards so `jiracli` is found. Skip the step with `--no-install` or pick a folder with `--install-dir <folder>`. To update, unpack the new zip and run its `jiracli.exe setup` again.
+
+Use PowerShell or Windows Terminal for `setup` and `auth login`: Git Bash's mintty window cannot hide the PAT, so jiracli refuses there and prints a `winpty …` command instead (or pass `--pat-file`).
+
+Authenticates with a **Jira Personal Access Token (PAT)**; credentials are stored in the macOS system Keychain or Windows Credential Manager — no config files with tokens in plaintext.
 
 ## Setup
 

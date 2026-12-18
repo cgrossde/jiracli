@@ -10,7 +10,7 @@ Interactive first-time wizard. Idempotent — each step short-circuits when stat
 
     jiracli setup [flags]
 
-Windows binaries are unsigned, so SmartScreen may warn on first run; choose **More info → Run anyway**, or run `Unblock-File .\jiracli.exe` in PowerShell.
+Windows binaries are unsigned, so SmartScreen may warn on first run; choose **More info → Run anyway**, or run `Unblock-File .\jiracli.exe` in PowerShell. Run them from under `C:\SAPDevelop`: SAP endpoint protection blocks unsigned programs in Downloads, Desktop, OneDrive and `%TEMP%`.
 
 ### Flags
 
@@ -22,10 +22,21 @@ Windows binaries are unsigned, so SmartScreen may warn on first run; choose **Mo
 | `--no-skill` | false | Skip Step 5 (skill install) |
 | `--reconfigure` | false | Force all prompts even when state is valid |
 | `--no-browser` | false | Print PAT-creation URL but never call `open` |
+| `--no-install` | false | Windows: skip the install step |
+| `--install-dir <folder>` | — | Windows: install into this folder without asking |
 
 ### Flow
 
-Five steps, each independently idempotent:
+Five steps, each independently idempotent. On Windows an install step runs first.
+
+**Install (Windows only)**
+- Copies the running `jiracli.exe` to `%LOCALAPPDATA%\Programs\jiracli` (temp file + rename), then runs `<copy> version` to prove endpoint protection lets it execute. If that copy is blocked it is removed and `C:\SAPDevelop\jiracli` is tried.
+- Appends the folder to the user PATH (`HKCU\Environment`) and broadcasts `WM_SETTINGCHANGE`; new terminals and restarted agents find `jiracli`.
+- Prompts `Install jiracli to <dir> and add it to your PATH? [Y/n]` once. Non-interactive runs decline and print `jiracli setup --install-dir <dir>`.
+- Short-circuit: running the installed copy → `✓ installed at <path> (already on PATH)` without a prompt.
+- Every folder blocked → error naming IT ticket KB0659227 (Developers group) and `--no-install`.
+
+**Git Bash (mintty)**: the PAT prompt in `setup`, `auth login` and `auth reauth` refuses to run there (input would be echoed) and prints a runnable `winpty …` command. `--pat-file` and `JIRACLI_PAT` still work.
 
 **Step 1 — Jira server URL**
 - Prompts for base URL; `--url` pre-fills.

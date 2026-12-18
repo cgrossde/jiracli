@@ -66,6 +66,9 @@ func newAuthLoginCmd() *cobra.Command {
 			case os.Getenv("JIRACLI_PAT") != "":
 				pat = os.Getenv("JIRACLI_PAT")
 			default:
+				if err := checkHiddenInput(); err != nil {
+					return err
+				}
 				pat = authPromptSecret("PAT (input hidden): ")
 			}
 			if pat == "" {
@@ -137,6 +140,9 @@ func newAuthReauthCmd() *cobra.Command {
 				}
 			}
 
+			if err := checkHiddenInput(); err != nil {
+				return err
+			}
 			patLink := rawURL + "/secure/ViewProfile.jspa?selectedTab=com.atlassian.pats.pats-plugin:jira-user-personal-access-tokens"
 			fmt.Fprintf(cmd.ErrOrStderr(), "Create / copy a PAT at:\n  %s\n\n", patLink)
 

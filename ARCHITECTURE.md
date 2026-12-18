@@ -270,6 +270,8 @@ jiracli/
 │   ├── write.go               HandleWrite lifecycle (preview → confirm → execute)
 │   │
 │   ├── setup.go               Interactive auth + skill wizard
+│   ├── setup_install.go       Windows-only first setup step: install jiracli.exe onto the user PATH
+│   ├── tty_other.go, tty_windows.go  openTTY: /dev/tty, or CONIN$ when stderr is a visible console
 │   ├── auth.go                auth login / reauth / logout / profile / status
 │   ├── cache.go               cache list / cache clear
 │   ├── config.go              config command group
@@ -329,6 +331,7 @@ jiracli/
 │   ├── sprint.go              sprint list/show/issues/current: Agile sprint inspection
 │   └── skill.go               skill install/uninstall helpers
 ├── internal/
+│   ├── install/               Windows self-install: copy + verify the exe, append to HKCU PATH, broadcast WM_SETTINGCHANGE
 │   ├── keychain/
 │   │   ├── keychain.go        save/load/delete/list/default credentials; Entry.HierarchyConfig, Entry.AgileConfig
 │   │   ├── store.go           secretStore seam, release detection, migratingStore (legacy → binary-bound)

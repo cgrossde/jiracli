@@ -18,6 +18,7 @@ import (
 
 	"github.com/cgrossde/jiracli/internal/browser"
 	"github.com/cgrossde/jiracli/internal/cache"
+	"github.com/cgrossde/jiracli/internal/install"
 	"github.com/cgrossde/jiracli/internal/jira"
 	"github.com/cgrossde/jiracli/internal/keychain"
 )
@@ -35,6 +36,8 @@ func NewSetupCmd(rawOut io.Writer, skillContent []byte) *cobra.Command {
 		NoBrowser      bool
 		InstallSkill   bool
 		UninstallSkill bool
+		NoInstall      bool
+		InstallDir     string
 	}
 
 	c := &cobra.Command{
@@ -45,7 +48,11 @@ func NewSetupCmd(rawOut io.Writer, skillContent []byte) *cobra.Command {
   2. Save a Personal Access Token (PAT)
   3. Discover hierarchy custom-field IDs
   4. Discover Agile / Sprint field
-  5. Install the Claude/OpenCode skill`,
+  5. Install the Claude/OpenCode skill
+
+On Windows, a first step copies jiracli.exe to %LOCALAPPDATA%\Programs\jiracli
+(falling back to C:\SAPDevelop\jiracli) and adds that folder to the user PATH.
+Skip it with --no-install or choose the folder with --install-dir.`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			out := rawOut
@@ -63,6 +70,13 @@ func NewSetupCmd(rawOut io.Writer, skillContent []byte) *cobra.Command {
 			}
 
 			fmt.Fprintln(out, "Welcome to jiracli — let's get you set up.")
+
+			if install.Supported && !flags.NoInstall {
+				setupDivider(out, "Install (Windows)")
+				if err := setupInstall(ctx, out, flags.InstallDir); err != nil {
+					return err
+				}
+			}
 
 			entry := keychain.Entry{
 				Profile: flags.Profile,
@@ -138,6 +152,11 @@ func NewSetupCmd(rawOut io.Writer, skillContent []byte) *cobra.Command {
 			}
 
 			{
+				if flags.PATFile == "" {
+					if err := checkHiddenInput(); err != nil {
+						return err
+					}
+				}
 				patLink := entry.URL + "/secure/ViewProfile.jspa?selectedTab=com.atlassian.pats.pats-plugin:jira-user-personal-access-tokens"
 				fmt.Fprintf(out, "Create a PAT at:\n  %s\n\n", patLink)
 				if !flags.NoBrowser {
@@ -310,6 +329,8 @@ func NewSetupCmd(rawOut io.Writer, skillContent []byte) *cobra.Command {
 	c.Flags().BoolVar(&flags.NoBrowser, "no-browser", false, "Do not auto-open browser for PAT link")
 	c.Flags().BoolVar(&flags.InstallSkill, "install-skill", false, "Install the embedded skill non-interactively and exit")
 	c.Flags().BoolVar(&flags.UninstallSkill, "uninstall-skill", false, "Remove the installed skill and exit")
+	c.Flags().BoolVar(&flags.NoInstall, "no-install", false, "Windows: skip copying jiracli.exe to a folder on your PATH")
+	c.Flags().StringVar(&flags.InstallDir, "install-dir", "", "Windows: install jiracli.exe into this folder (and add it to your PATH)")
 	return c
 }
 

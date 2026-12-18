@@ -6,8 +6,25 @@ import (
 	"os"
 	"strings"
 
+	"github.com/mattn/go-isatty"
 	"golang.org/x/term"
 )
+
+// checkHiddenInput refuses an interactive PAT prompt in Git Bash's mintty
+// window: its stdin is a pipe, not a console, so the PAT would be echoed as
+// it is pasted. It prints a runnable winpty command instead.
+func checkHiddenInput() error {
+	if !isatty.IsCygwinTerminal(os.Stdin.Fd()) {
+		return nil
+	}
+	retry := append([]string{"winpty"}, os.Args...)
+	for i, arg := range retry {
+		if arg == "" || strings.ContainsAny(arg, " \t'\"\\$`!*?;&|<>()") {
+			retry[i] = "'" + strings.ReplaceAll(arg, "'", `'\''`) + "'"
+		}
+	}
+	return fmt.Errorf("this Git Bash window (mintty) cannot hide the PAT as you paste it — run: %s (or use PowerShell or Windows Terminal, or pass --pat-file <path>)", strings.Join(retry, " "))
+}
 
 // authPrompt prints label to stderr and reads a line from stdin.
 func authPrompt(label string) string {

@@ -14,7 +14,7 @@ See `ARCHITECTURE.md` for the full design rationale.
 
 | Command | Flags | Description |
 |---|---|---|
-| `setup` | `--profile`, `--url`, `--pat-file`, `--no-skill`, `--reconfigure`, `--no-browser`, `--install-skill`, `--uninstall-skill` | Interactive auth + skill wizard (or skill-only with flags) |
+| `setup` | `--profile`, `--url`, `--pat-file`, `--no-skill`, `--reconfigure`, `--no-browser`, `--install-skill`, `--uninstall-skill`, `--no-install`, `--install-dir` | Interactive auth + skill wizard (or skill-only with flags); on Windows first installs jiracli.exe onto the user PATH |
 | `auth login` | `--profile`, `--url`, `--pat-file`, `--insecure` | Save PAT credentials |
 | `auth reauth` | `--profile` | Re-prompt PAT for existing profile |
 | `auth logout` | `--profile`, `--all` | Remove credential-store entry |
