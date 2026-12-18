@@ -41,7 +41,7 @@ func (c *Client) GetAttachmentMeta(ctx context.Context, id string) (AttachmentMe
 }
 
 // DownloadAttachment streams the attachment content to destPath.
-// When destPath is empty the file is saved to /tmp/jiracli-attach/<id>-<filename>.
+// When destPath is empty the file is saved under os.TempDir()/jiracli-attach-*/.
 // Returns the path of the written file.
 func (c *Client) DownloadAttachment(ctx context.Context, meta AttachmentMeta, destPath string) (string, error) {
 	if destPath == "" {

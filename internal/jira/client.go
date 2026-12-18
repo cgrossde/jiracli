@@ -287,7 +287,7 @@ type jiraErrorBody struct {
 func MapStatus(profile string, status int, body []byte) error {
 	switch {
 	case status == http.StatusUnauthorized:
-		msg := fmt.Sprintf("PAT in keychain for profile %q was rejected (HTTP 401) — run: jiracli auth reauth", profile)
+		msg := fmt.Sprintf("PAT in the credential store for profile %q was rejected (HTTP 401) — run: jiracli auth reauth", profile)
 		return fmt.Errorf("%s: %w", msg, ErrUnauthorized)
 
 	case status == http.StatusForbidden:

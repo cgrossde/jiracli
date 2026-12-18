@@ -176,7 +176,7 @@ Use 'jiracli show history <KEY> --since 7d' for the full paginated changelog.`,
 
 	// Attachment flags (-o stdout, -f file; profile shared with issue flags).
 	root.Flags().BoolVarP(&attachFlags.Stdout, "output", "o", false, "Stream attachment content to stdout (only used with KEY:attach:ID refs)")
-	root.Flags().StringVarP(&attachFlags.FilePath, "file", "f", "", "Save attachment to this path (only used with KEY:attach:ID refs; default: /tmp/jiracli-attach/<id>-<filename>)")
+	root.Flags().StringVarP(&attachFlags.FilePath, "file", "f", "", "Save attachment to this path (only used with KEY:attach:ID refs; default: <system temp dir>/jiracli-attach-*/<id>-<filename>)")
 
 	// Wire attachFlags.Profile to the same --profile flag.
 	root.PersistentPreRunE = func(cmd *cobra.Command, args []string) error {

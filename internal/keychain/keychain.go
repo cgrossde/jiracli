@@ -1,6 +1,6 @@
 // Package keychain stores and retrieves CLI credentials in the macOS system
-// Keychain. Each named profile (e.g. a workspace, environment, or account)
-// gets one generic-password item:
+// Keychain or the Windows Credential Manager. Each named profile (e.g. a
+// workspace, environment, or account) gets one generic-password item:
 //
 //	service  = "jiracli.bound" (signed release) or "jiracli" (dev builds, legacy)
 //	account  = profile name (e.g. "prod", "staging", "myworkspace.example.com")
@@ -13,9 +13,11 @@
 //	password = JSON-encoded []string of profile names
 //
 // Where the items live is decided once per process by secrets() in store.go:
-// signed release builds keep them under a service bound to the jiracli
-// binary's code identity (migrating legacy items on first read); development
-// builds and tests use the `security` CLI under the legacy service.
+// on macOS, signed release builds keep them under a service bound to the
+// jiracli binary's code identity (migrating legacy items on first read);
+// development builds and tests use the `security` CLI under the legacy
+// service. On Windows every build uses Credential Manager targets
+// "jiracli:<account>" (store_windows.go).
 package keychain
 
 import (

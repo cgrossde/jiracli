@@ -87,7 +87,7 @@ When more pages exist, a pagination trailer is appended as the final line:
 
 - No `--project`: `--project required — run: jiracli lookup projects`, exit 1.
 - Not found / no boards: `no boards found for project ACME`, exit 1.
-- 401: `PAT in keychain for profile "X" was rejected (HTTP 401) — run: jiracli auth reauth`, exit 1.
+- 401: `PAT in the credential store for profile "X" was rejected (HTTP 401) — run: jiracli auth reauth`, exit 1.
 
 ---
 
@@ -596,7 +596,7 @@ Closed sprints are rejected. The `current` and `next` targets follow the same mu
 
 ### Dry-run preview
 
-Without `--yes`, the command prints a preview and exits 0. In an interactive TTY the CLI prompts `Apply? [y/N]:` reading from `/dev/tty`. Non-TTY: prints preview and exits 0 without applying.
+Without `--yes`, the command prints a preview and exits 0. In an interactive terminal the CLI prompts `Apply? [y/N]:` on the terminal directly (see [writes.md](writes.md)). Non-TTY: prints preview and exits 0 without applying.
 
 Preview shape (sprint target):
 
@@ -816,7 +816,7 @@ jiracli search --jql 'project = ACME' --fields sprint
 
 - `--field` and `--rediscover` are mutually exclusive: `--field and --rediscover are mutually exclusive`, exit 2.
 - Unknown field ID: `field "customfield_99999" not found — run: jiracli lookup fields --custom`, exit 1.
-- 401: `PAT in keychain for profile "X" was rejected (HTTP 401) — run: jiracli auth reauth`, exit 1.
+- 401: `PAT in the credential store for profile "X" was rejected (HTTP 401) — run: jiracli auth reauth`, exit 1.
 
 ---
 

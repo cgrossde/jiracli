@@ -7,7 +7,7 @@
 // pipes and composed calls are unaffected.
 //
 // The three mechanisms:
-//   - Overflow: truncate large output and write the full content to /tmp,
+//   - Overflow: truncate large output and write the full content to os.TempDir(),
 //     returning a path hint the agent can explore with grep/tail.
 //   - Metadata footer: append [exit:N | Xms] to every response.
 //   - stderr: errors are written to the real stderr writer, not embedded in stdout.
@@ -112,9 +112,8 @@ func overflow(stdout string) string {
 }
 
 // writeTempFile writes content to a uniquely named file under
-// os.TempDir()/<toolName>-output/ (e.g. /tmp/<toolName>-output/ on Linux;
-// $TMPDIR/<toolName>-output/ on macOS, since macOS's per-user TMPDIR is not
-// /tmp) and returns the path. Returns empty string on error.
+// os.TempDir()/<toolName>-output/ and returns the path. Returns empty string
+// on error. The resolved path is always included in the overflow hint.
 func writeTempFile(content string) string {
 	dir := filepath.Join(os.TempDir(), toolName+"-output")
 	if err := os.MkdirAll(dir, 0o700); err != nil {

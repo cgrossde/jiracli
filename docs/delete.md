@@ -57,7 +57,7 @@ Fetches the comment via `GET /issue/<KEY>/comment/<id>` before showing the previ
 ### Errors
 
 - Comment not found: `comment 9421 on ACME-123 not found` (from `✗` validation row), exit 1.
-- 401: `PAT in keychain for profile "X" was rejected (HTTP 401) — run: jiracli auth reauth`
+- 401: `PAT in the credential store for profile "X" was rejected (HTTP 401) — run: jiracli auth reauth`
 
 ---
 

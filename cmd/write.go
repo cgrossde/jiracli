@@ -47,7 +47,7 @@ func HandleWrite(
 	}
 
 	// Steps 3 & 4: interactive or non-interactive preview path.
-	// promptApply opens /dev/tty, prints "Apply? [y/N]: ", and reads the answer.
+	// promptApply prints "Apply? [y/N]: " on the terminal and reads the answer.
 	apply, ttyAvailable := promptApply()
 	if !ttyAvailable {
 		// Non-interactive (CI, piped): print preview and exit 0 — do not apply.

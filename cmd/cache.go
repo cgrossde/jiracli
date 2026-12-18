@@ -3,7 +3,6 @@ package cmd
 import (
 	"encoding/json"
 	"fmt"
-	"os"
 	"path/filepath"
 	"strings"
 	"time"
@@ -260,18 +259,18 @@ func pluralEntries(n int) string {
 	return "entries"
 }
 
-// promptCacheDelete opens /dev/tty and asks the user whether to delete N entries.
-// Returns (decision, ttyAvailable). If /dev/tty cannot be opened (CI/container),
+// promptCacheDelete asks the user on the terminal whether to delete N entries.
+// Returns (decision, ttyAvailable). If no terminal is available (CI/container),
 // returns (false, false) so the caller can handle the non-interactive path.
 func promptCacheDelete(n int) (apply bool, ttyAvailable bool) {
-	tty, err := os.OpenFile("/dev/tty", os.O_RDWR, 0)
+	in, out, closeTTY, err := openTTY()
 	if err != nil {
 		return false, false
 	}
-	defer tty.Close()
-	fmt.Fprintf(tty, "Delete %d cached %s? [y/N]: ", n, pluralEntries(n))
+	defer closeTTY()
+	fmt.Fprintf(out, "Delete %d cached %s? [y/N]: ", n, pluralEntries(n))
 	buf := make([]byte, 128)
-	nr, _ := tty.Read(buf)
+	nr, _ := in.Read(buf)
 	line := strings.TrimSpace(string(buf[:nr]))
 	return strings.EqualFold(line, "y") || strings.EqualFold(line, "yes"), true
 }

@@ -10,6 +10,8 @@ Interactive first-time wizard. Idempotent — each step short-circuits when stat
 
     jiracli setup [flags]
 
+Windows binaries are unsigned, so SmartScreen may warn on first run; choose **More info → Run anyway**, or run `Unblock-File .\jiracli.exe` in PowerShell.
+
 ### Flags
 
 | Flag | Default | Description |
@@ -28,7 +30,7 @@ Five steps, each independently idempotent:
 **Step 1 — Jira server URL**
 - Prompts for base URL; `--url` pre-fills.
 - Probes `GET /rest/api/2/serverInfo` (anonymous). On success prints `ok (Jira <deploymentType> <version>)`.
-- TLS error → prompts `Continue with --insecure? [y/N]`. Yes sets `insecure: true` in the Keychain blob.
+- TLS error → prompts `Continue with --insecure? [y/N]`. Yes sets `insecure: true` in the credential-store blob.
 - Short-circuit: existing profile with valid URL → `Step 1: ✓ Server already configured (<url>)` (unless `--reconfigure`).
 
 **Step 2 — Personal Access Token**
@@ -37,19 +39,19 @@ Five steps, each independently idempotent:
 - PAT source: `--pat-file` → hidden terminal prompt. Input is never echoed.
 - To force Edge (or another browser), set `JIRACLI_BROWSER=edge` before running `setup` or `open`.
 - Verifies via `GET /rest/api/2/myself`. On 401: "Token rejected — paste again, or hit ENTER to abort." Up to 3 retries.
-- On success: saves `{url, pat, user, displayName, savedAt, insecure?}` to the Keychain under the profile name: service `jiracli.bound` for signed release builds (item readable only by jiracli; other programs get a password prompt), service `jiracli` for development builds. Release builds move existing `jiracli` items to `jiracli.bound` on first use. See ARCHITECTURE.md → Authentication and Credentials. Sets that profile as the default if no default exists yet.
+- On success: saves `{url, pat, user, displayName, savedAt, insecure?}` under the profile name. macOS: Keychain service `jiracli.bound` for signed release builds (item readable only by jiracli; other programs get a password prompt), service `jiracli` for development builds; release builds move existing `jiracli` items to `jiracli.bound` on first use. Windows: Credential Manager generic credential `jiracli:<profile>` (readable by any process running as the user). See ARCHITECTURE.md → Authentication and Credentials. Sets that profile as the default if no default exists yet.
 - Short-circuit: stored PAT passes `/myself` probe → `Step 2: ✓ PAT still valid (<displayName>)`. On 401, drops into prompt loop regardless.
 
 **Step 3 — Hierarchy field discovery**
 - Auto-resolves the Epic Link and Parent Link custom-field IDs by querying `GET /rest/api/2/field` and matching by name.
 - Lists portfolio-level field candidates (fields whose name contains 'initiative', 'program', 'feature', 'theme', or 'portfolio') and prompts the user to pick one.
-- Stores the result in `HierarchyConfig` inside the Keychain entry.
+- Stores the result in `HierarchyConfig` inside the credential-store entry.
 - Short-circuit: if `EpicLinkField` is already set in the stored entry and `--reconfigure` is not given, prints `✓ Hierarchy already configured (Epic=... Parent=... Portfolio=...)` and skips.
 - Fields not found (e.g. Jira Software not installed) print an advisory and continue — the step is non-fatal.
 
 **Step 4 — Agile / Sprint field discovery**
 - Calls `GET /rest/api/2/field` and finds the field where `Name == "Sprint"` and schema custom type is `com.pyxis.greenhopper.jira:gh-sprint`. Falls back to `Name == "Sprint"` with array type.
-- Stores the result in `AgileConfig.SprintField` inside the Keychain entry.
+- Stores the result in `AgileConfig.SprintField` inside the credential-store entry.
 - Short-circuit: if `SprintField` is already set and `--reconfigure` is not given, prints `✓ Sprint field already configured (customfield_XXXXX)` and skips.
 - Not found (Jira Software not installed): prints advisory and continues — non-fatal.
 
@@ -62,9 +64,9 @@ Five steps, each independently idempotent:
 
 Closing banner: `Done! Try: jiracli auth status   or   jiracli show assigned`.
 
-### Keychain blob
+### Credential-store blob
 
-Service `jiracli.bound` (release) or `jiracli` (dev builds), account = profile name. Stored as JSON:
+macOS: Keychain service `jiracli.bound` (release) or `jiracli` (dev builds), account = profile name. Windows: Credential Manager target `jiracli:<profile>`. Stored as JSON:
 
 ```json
 {
@@ -98,7 +100,7 @@ Service `jiracli.bound` (release) or `jiracli` (dev builds), account = profile n
 
 ### Errors
 
-- `PAT in keychain for profile "default" was rejected (HTTP 401) — run: jiracli auth reauth`
+- `PAT in the credential store for profile "default" was rejected (HTTP 401) — run: jiracli auth reauth`
 - `no credentials found — run: jiracli setup`
 
 ---
@@ -131,13 +133,13 @@ Followed by `[exit:0 | Xms]` footer.
 ### Errors
 
 - `--url` absent → `--url is required — run: jiracli auth login --url <jira-url>`
-- PAT verification fails → `PAT verification failed: PAT in keychain for profile "default" was rejected (HTTP 401) — run: jiracli auth reauth`
+- PAT verification fails → `PAT verification failed: PAT in the credential store for profile "default" was rejected (HTTP 401) — run: jiracli auth reauth`
 
 ---
 
 ## `auth reauth`
 
-Deletes the existing Keychain entry, then re-runs the login flow (preserving the saved URL).
+Deletes the existing credential-store entry, then re-runs the login flow (preserving the saved URL).
 
     jiracli auth reauth [--profile <name>] [--url <url>]
 
@@ -158,7 +160,7 @@ Re-prompts for the PAT. URL is read from the prior entry; if no prior entry exis
 
 ## `auth logout`
 
-Removes the Keychain entry for a profile.
+Removes the credential-store entry for a profile.
 
     jiracli auth logout [--profile <name>] [--all]
 
@@ -252,7 +254,7 @@ Prints the authenticated user and credential status for the active profile. This
 ### Errors
 
 - No entry → `no credentials found for profile "X" — run: jiracli setup`, exit 1.
-- 401 → `PAT in keychain for profile "X" was rejected (HTTP 401) — run: jiracli auth reauth`, exit 1.
+- 401 → `PAT in the credential store for profile "X" was rejected (HTTP 401) — run: jiracli auth reauth`
 
 
 ---

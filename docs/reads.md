@@ -259,7 +259,7 @@ Single object (v1 schema, additive-only):
 
 - Missing key argument: `issue key required`, exit 2.
 - Not found: `issue NOPE-1 not found (HTTP 404) — check the key, or your PAT may lack browse permission on the project`, exit 1.
-- 401: `PAT in keychain for profile "X" was rejected (HTTP 401) — run: jiracli auth reauth`, exit 1.
+- 401: `PAT in the credential store for profile "X" was rejected (HTTP 401) — run: jiracli auth reauth`, exit 1.
 
 ### Multi-key and stdin mode
 
@@ -916,16 +916,16 @@ Downloads a single attachment to disk.
 
 | Flag | Default | Description |
 |---|---|---|
-| `-o <path>` | `/tmp/jiracli-attach/<id>-<filename>` | Output path |
+| `-o <path>` | `<os-temp-dir>/jiracli-attach-*/<id>-<filename>` | Output path |
 | `--profile <name>` | default | Credential profile |
 
 No `--json` flag. Output is always plain text.
 
 ### Output
 
-    ✓ saved /tmp/jiracli-attach/11001-trace.har
+    ✓ saved <os-temp-dir>/jiracli-attach-*/11001-trace.har
 
-The default path is deterministic and agent-grepable: `/tmp/jiracli-attach/<id>-<filename>`.
+The default path is deterministic and agent-grepable under `os.TempDir()`: `<os-temp-dir>/jiracli-attach-*/<id>-<filename>`.
 
 ### Errors
 
@@ -974,7 +974,7 @@ All paginated commands (`search`, `comments`, `history`, `assigned`, `worklog li
 - More pages exist: `--- page M of N | next: jiracli <cmd> --page <M+1> [flags] "<args>" ---`
 - Last page: `--- page M of N ---`
 
-Outputs exceeding ~200 lines or ~50 KB are truncated; the full content is written to `<tmpdir>/jiracli-output/output-N.txt`, where `<tmpdir>` is the OS temp directory — `/tmp` on Linux, but a per-user `$TMPDIR` path on macOS (not `/tmp`). The truncated output includes hints with the actual resolved path to use `grep`, `head`, or `tail` on that file.
+Outputs exceeding ~200 lines or ~50 KB are truncated; the full content is written to `<tmpdir>/jiracli-output/output-N.txt`, where `<tmpdir>` is the OS temp directory resolved by `os.TempDir()`. The truncated output includes hints with the actual resolved path to use `grep`, `head`, or `tail` on that file.
 
 ---
 

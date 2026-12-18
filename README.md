@@ -75,7 +75,9 @@ cd jiracli
 go build -o jiracli .
 ```
 
-Authenticates with a **Jira Personal Access Token (PAT)**; credentials are stored in the macOS system Keychain — no config files with tokens in plaintext.
+Authenticates with a **Jira Personal Access Token (PAT)**; credentials are stored in the macOS system Keychain or Windows Credential Manager — no config files with tokens in plaintext.
+
+Windows binaries are unsigned, so SmartScreen may warn on first run; choose **More info → Run anyway**, or run `Unblock-File .\jiracli.exe` in PowerShell.
 
 ## Setup
 
@@ -252,7 +254,7 @@ jiracli open PROJ-123 --print-url    # just the URL, don't open
 | Plain text | default | Human-readable, `[exit:0 \| Xms]` footer |
 | NDJSON | `--json` | One JSON object per line, no footer, stable v1 schema |
 
-Large outputs (>200 lines or >50 KB) are automatically written to `<tmpdir>/jiracli-output/output-N.txt` with exploration hints inline (`<tmpdir>` is the OS temp dir — `/tmp` on Linux, `$TMPDIR` on macOS; the hint always shows the real resolved path). `--json` is never truncated.
+Large outputs (>200 lines or >50 KB) are automatically written to `<tmpdir>/jiracli-output/output-N.txt` with exploration hints inline (`<tmpdir>` is the OS temp directory resolved by `os.TempDir()`; the hint always shows the real resolved path). `--json` is never truncated.
 
 NDJSON schema reference: [`docs/json-schema.md`](docs/json-schema.md)
 

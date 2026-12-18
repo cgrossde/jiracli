@@ -20,7 +20,7 @@ func NewAuthCmd(rawOut io.Writer) *cobra.Command {
 	c := &cobra.Command{
 		Use:   "auth",
 		Short: "Manage Jira credentials",
-		Long:  "Manage Jira authentication profiles stored in the macOS Keychain.",
+		Long:  "Manage Jira authentication profiles stored in the macOS Keychain or Windows Credential Manager.",
 	}
 	c.AddCommand(
 		newAuthLoginCmd(),
@@ -211,11 +211,11 @@ func newAuthLogoutCmd() *cobra.Command {
 			}
 
 			// TTY confirmation
-			if tty, err := os.OpenFile("/dev/tty", os.O_RDWR, 0); err == nil {
-				defer tty.Close()
-				fmt.Fprintf(tty, "Remove profile %q? [y/N]: ", profile)
+			if in, out, closeTTY, err := openTTY(); err == nil {
+				defer closeTTY()
+				fmt.Fprintf(out, "Remove profile %q? [y/N]: ", profile)
 				var ans string
-				fmt.Fscan(tty, &ans)
+				fmt.Fscanln(in, &ans)
 				if !strings.EqualFold(ans, "y") && !strings.EqualFold(ans, "yes") {
 					fmt.Fprintln(cmd.OutOrStdout(), "aborted")
 					return nil

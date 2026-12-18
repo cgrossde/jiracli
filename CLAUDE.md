@@ -17,7 +17,7 @@ See `ARCHITECTURE.md` for the full design rationale.
 | `setup` | `--profile`, `--url`, `--pat-file`, `--no-skill`, `--reconfigure`, `--no-browser`, `--install-skill`, `--uninstall-skill` | Interactive auth + skill wizard (or skill-only with flags) |
 | `auth login` | `--profile`, `--url`, `--pat-file`, `--insecure` | Save PAT credentials |
 | `auth reauth` | `--profile` | Re-prompt PAT for existing profile |
-| `auth logout` | `--profile`, `--all` | Remove Keychain entry |
+| `auth logout` | `--profile`, `--all` | Remove credential-store entry |
 | `auth profile` | `[profile]`, `--clear`, `--list` | Get or set default profile |
 | `auth status` | `--profile`, `--json`, `--no-cache` | Show current authenticated user and credential status |
 | `config hierarchy` | `--profile`, `--json`, `--portfolio`, `--rediscover` | View or update hierarchy field IDs for the profile |
@@ -105,8 +105,8 @@ Help output is scoped to the kind of failure:
 
 Output exceeding **~200 lines or ~50 KB** is automatically truncated. Full
 content at `<tmpdir>/jiracli-output/output-N.txt`, where `<tmpdir>` is the OS
-temp directory (`/tmp` on Linux, `$TMPDIR` on macOS — not `/tmp`). The
-truncation notice always prints the real resolved path.
+temp directory resolved by `os.TempDir()`. The truncation notice always prints
+the real resolved path.
 
 ### JSON mode (`--json`)
 

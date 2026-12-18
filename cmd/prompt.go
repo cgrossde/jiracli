@@ -58,17 +58,18 @@ func authPromptYesNoDefault(label string, defaultYes bool) bool {
 	return defaultYes
 }
 
-// promptApply reads a y/n decision from /dev/tty so it survives stdin redirection.
-// Returns (decision, ttyAvailable). If /dev/tty cannot be opened (CI/container),
-// returns (false, false) — caller treats as non-interactive.
+// promptApply reads a y/n decision from the controlling terminal so it survives
+// stdin redirection. Returns (decision, ttyAvailable). If no terminal is
+// available (CI, container, agent subprocess), returns (false, false) — caller
+// treats as non-interactive.
 func promptApply() (apply bool, ttyAvailable bool) {
-	tty, err := os.OpenFile("/dev/tty", os.O_RDWR, 0)
+	in, out, closeTTY, err := openTTY()
 	if err != nil {
 		return false, false
 	}
-	defer tty.Close()
-	fmt.Fprint(tty, "Apply? [y/N]: ")
-	scanner := bufio.NewScanner(tty)
+	defer closeTTY()
+	fmt.Fprint(out, "Apply? [y/N]: ")
+	scanner := bufio.NewScanner(in)
 	if scanner.Scan() {
 		text := strings.TrimSpace(scanner.Text())
 		return strings.EqualFold(text, "y") || strings.EqualFold(text, "yes"), true

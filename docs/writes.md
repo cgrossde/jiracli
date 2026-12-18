@@ -16,9 +16,9 @@ Every write command defaults to a dry-run preview:
 
 `--yes` skips the preview and applies immediately.
 
-In an interactive TTY (stdin and stdout are a terminal) without `--yes`: after printing the preview, the CLI prompts `Apply? [y/N]:` reading from and writing to `/dev/tty` directly (bypasses stdin/stdout redirection). Answering `y` applies; anything else aborts with exit 0.
+In an interactive TTY (stdin and stdout are a terminal) without `--yes`: after printing the preview, the CLI prompts `Apply? [y/N]:` on the terminal directly (`/dev/tty` on macOS/Linux; the console via `CONIN$` on Windows, only when stderr is a visible console), bypassing stdin/stdout redirection. Answering `y` applies; anything else aborts with exit 0.
 
-If `/dev/tty` is unavailable (CI, container, redirected stdin): no prompt is issued. The preview prints and the command exits 0 without applying. Add `--yes` to apply from scripts.
+If no terminal is available (CI, container, agent subprocess, Git Bash/mintty on Windows): no prompt is issued. The preview prints and the command exits 0 without applying. Add `--yes` to apply from scripts.
 
 ### Preview block shape
 
@@ -85,7 +85,7 @@ Body must be non-empty; empty body is a hard error.
 ### Errors
 
 - Issue not found: `issue ACME-123 not found — check the key or your PAT may lack browse permission on the project`
-- 401: `PAT in keychain for profile "X" was rejected (HTTP 401) — run: jiracli auth reauth`
+- 401: `PAT in the credential store for profile "X" was rejected (HTTP 401) — run: jiracli auth reauth`
 
 ## `worklog <KEY> <time-spent>`
 

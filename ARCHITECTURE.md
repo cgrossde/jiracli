@@ -36,7 +36,7 @@ The `--pretty` mode (human-readable ANSI output) is a third caller type. It also
 **Responsibility:** Call the API. Return raw results.
 
 - Routes subcommands to API calls
-- Handles authentication (loads credentials from Keychain)
+- Handles authentication (loads credentials from the macOS Keychain or Windows Credential Manager)
 - Captures full API responses — no truncation, no annotation
 - Returns raw output as `(string, error)`
 
@@ -63,7 +63,7 @@ This is the core mechanism that makes LLM consumption safe. Without it, a single
 **Behaviour:**
 
 1. Truncate to the first 200 lines (rune-safe split — no broken UTF-8 mid-character)
-2. Write the **complete, unmodified** output to `<tmpdir>/jiracli-output/output-N.txt`, where `<tmpdir>` is the OS temp directory (`os.TempDir()`) — `/tmp` on Linux, but a per-user `$TMPDIR` path on macOS (e.g. `/var/folders/.../T`), **not** `/tmp`
+2. Write the **complete, unmodified** output to `<tmpdir>/jiracli-output/output-N.txt`, where `<tmpdir>` is the OS temp directory resolved by `os.TempDir()`.
 3. Append an overflow notice with ready-to-run exploration commands, using the actual resolved path
 
 ```
@@ -76,7 +76,7 @@ Explore:     cat /tmp/jiracli-output/output-3.txt | grep <pattern>
 Narrow:      jiracli <command> --help
 ```
 
-(The example above shows the Linux path; on macOS the printed hint uses the real `$TMPDIR`-based path instead — always read the hint rather than assuming `/tmp`.)
+(The example above shows a Linux path; on every OS the printed hint uses the real resolved path — always read the hint rather than assuming a specific temp directory.)
 
 **Why this works:** The agent already knows `grep`, `head`, `tail`, `wc`. Overflow converts a context-budget problem into a navigation skill the agent already has. The full data is never lost — it's one `cat` away. The agent can:
 - `grep` for a keyword to find relevant lines
@@ -222,7 +222,7 @@ if strings.HasPrefix(last, `{"_pagination"`) {
 
 ## Authentication and Credentials
 
-Credentials are stored in the macOS Keychain via `internal/keychain`. One generic-password item per named profile, plus `__index__` (profile list) and `__default__` (default profile).
+Credentials are stored in the macOS Keychain or Windows Credential Manager via `internal/keychain`. One generic credential item per named profile, plus `__index__` (profile list) and `__default__` (default profile).
 
 ### Who can read the items
 
@@ -238,6 +238,8 @@ Dev builds stay on the CLI because an ad-hoc signature changes with every build,
 **Migration** (`migratingStore`, release only): reads go to `jiracli.bound`. On a miss, the account is read from the legacy service through `security` (silent, it created the item), written as a bound item, and the legacy item is deleted. Writes go to the bound service and delete any legacy copy (e.g. one recreated by a downgraded version). Deletes remove both.
 
 `security -w` prints secrets containing non-ASCII bytes as hex; `cliStore.get` decodes that form.
+
+**Windows** (`store_windows.go`): every build uses Credential Manager generic credentials (`CredWriteW`/`CredReadW`/`CredDeleteW` via `advapi32.dll`, no cgo), target `jiracli:<account>`, persisted per machine (`CRED_PERSIST_LOCAL_MACHINE`, no roaming). Credential Manager has no per-binary access list: any process running as the user can read the items. Secrets over 2560 bytes (`CRED_MAX_CREDENTIAL_BLOB_SIZE`) are rejected.
 
 Manual signing experiments: `go build -tags keychainselftest -o <dir>/jiracli ./internal/keychain/selftest`, sign it, then `<dir>/jiracli mode|put|get|bound-get|del`. The self-test only touches the throwaway services `jiracli-selftest` and `jiracli-selftest.bound` and is never compiled into release builds.
 
@@ -328,11 +330,12 @@ jiracli/
 │   └── skill.go               skill install/uninstall helpers
 ├── internal/
 │   ├── keychain/
-│   │   ├── keychain.go        macOS Keychain: save/load/delete/list/default credentials; Entry.HierarchyConfig, Entry.AgileConfig
+│   │   ├── keychain.go        save/load/delete/list/default credentials; Entry.HierarchyConfig, Entry.AgileConfig
 │   │   ├── store.go           secretStore seam, release detection, migratingStore (legacy → binary-bound)
 │   │   ├── store_cli.go       cliStore: /usr/bin/security (dev builds, migration source)
 │   │   ├── framework_darwin.go  frameworkStore + selfSatisfies via Security.framework (cgo)
 │   │   ├── framework_other.go   no-cgo stub: always falls back to cliStore
+│   │   ├── store_windows.go   credentialStore: Windows Credential Manager (all Windows builds)
 │   │   └── selftest.go, selftest/  manual signing experiment (build tag keychainselftest only)
 │   └── output/
 │       └── presenter.go       Layer 2: overflow, footer, stderr attachment
